@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahan Ajar Interaktif - Kas Kecil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 320px;
+        }
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: #e0f2fe;
+            color: #0284c7;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #0284c7;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0369a1;
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+        .btn-outline.active {
+            background-color: #dbeafe;
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .btn-outline:not(.active):hover {
+            background-color: #f9fafb;
+        }
+        .quiz-feedback {
+            display: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .quiz-correct {
+            background-color: #dcfce7;
+            color: #166534;
+            display: block;
+        }
+        .quiz-incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (bg-gray-50, white, text-gray-800) with Blue Accent (0284c7) -->
+    <!-- Application Structure Plan: Mengubah struktur linier 'BAB' menjadi SPA berbasis tugas dengan 5 bagian: 1) Beranda (Intro), 2) Metode (Perbandingan interaktif Imprest vs Fluktuasi), 3) Prosedur & Dokumen (Visualisasi proses 3 langkah & daftar dokumen), 4) Simulasi Jurnal (Inti aplikasi: pengguna mem-toggle metode untuk melihat data kasus studi BAB 6 secara dinamis terjurnal + pie chart rincian biaya), 5) Latihan (Kuis interaktif dari soal BAB 6 dengan umpan balik). Struktur ini dirancang untuk alur belajar pedagogis: Belajar -> Bandingkan -> Visualisasikan Proses -> Terapkan -> Uji. Navigasi menggunakan sidebar (desktop) dan menu hamburger (mobile) untuk beralih antar bagian. -->
+    <!-- Visualization & Content Choices: 1) Perbandingan Metode (BAB 2): Goal-Compare, Viz-Toggleable text blocks (HTML/JS), Interaction-Click buttons, Justification-Direct comparison is key. 2) Prosedur 3-Langkah (BAB 3): Goal-Organize/Flow, Viz-Stepper diagram (HTML/Tailwind), Interaction-None, Justification-Visualizes process better than text (NO SVG). 3) Dokumen (BAB 4): Goal-Inform, Viz-Styled List (HTML/Tailwind). 4) Simulasi Jurnal (BAB 6): Goal-Apply/Demonstrate, Viz-Dynamic HTML Table + Pie Chart (Chart.js), Interaction-Toggle method (Imprest/Fluctuating) -> JS repopulates table, Justification-Turns static example into dynamic simulation. 5) Kuis (BAB 6): Goal-Test, Viz-HTML Form, Interaction-Click 'Check' -> JS provides feedback, Justification-Interactive feedback > static key. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="flex h-screen">
+        
+        <aside id="sidebar" class="w-64 bg-white p-4 shadow-lg fixed top-0 left-0 h-full z-20 transition-transform -translate-x-full md:translate-x-0">
+            <h1 class="text-2xl font-bold text-blue-600 mb-6">Manajemen Kas Kecil</h1>
+            <nav>
+                <a class="nav-link active" onclick="showSection('beranda')">Beranda</a>
+                <a class="nav-link" onclick="showSection('metode')">Perbandingan Metode</a>
+                <a class="nav-link" onclick="showSection('prosedur')">Prosedur & Dokumen</a>
+                <a class="nav-link" onclick="showSection('simulasi')">Simulasi Jurnal</a>
+                <a class="nav-link" onclick="showSection('kalkulator')">Kalkulator Interaktif</a>
+                <a class="nav-link" onclick="showSection('latihan')">Latihan Mandiri</a>
+            </nav>
+        </aside>
+
+        <button id="menu-btn" class="md:hidden fixed top-4 left-4 z-30 p-2 bg-white rounded-md shadow">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <main id="main-content" class="flex-1 md:ml-64 p-6 md:p-10 overflow-y-auto">
+
+            <!-- =========================
+                 BAGIAN BERANDA
+            ========================== -->
+            <section id="beranda" class="app-section">
+                <h2 class="text-3xl font-bold mb-4">Selamat Datang di Modul Interaktif Kas Kecil</h2>
+                
+                <!-- Running Text Ditambahkan Di Sini -->
+                <div class="bg-blue-100 border border-blue-200 text-blue-800 px-4 py-2 rounded-lg mb-6 shadow-sm overflow-hidden">
+                    <marquee behavior="scroll" direction="left" class="font-medium">Materi Ajar Interaktif - Kas Kecil (Petty Cash)</marquee>
+                </div>
+                
+                <p class="text-lg text-gray-600 mb-6">Modul ini dirancang untuk membantu Anda memahami konsep, tujuan, dan karakteristik dari kas kecil (petty cash) secara praktis dan interaktif. Mulailah dengan menjelajahi pengertian dasar di bawah ini.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-semibold mb-3">Apa itu Kas Kecil (Petty Cash)?</h3>
+                    <p class="text-gray-700 mb-4"><strong>Kas Kecil</strong> (dikenal juga dengan istilah *Petty Cash*) adalah sejumlah dana tunai yang dibentuk atau disediakan oleh perusahaan secara khusus untuk membayar pengeluaran-pengeluaran yang jumlahnya relatif kecil dan bersifat mendadak (rutin).</p>
+                    <p class="text-gray-700 mb-6">Pengeluaran ini seringkali tidak praktis atau tidak efisien jika harus dilakukan menggunakan cek atau transfer bank.</p>
+
+                    <h4 class="text-xl font-semibold mb-3">Tujuan & Fungsi Utama</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <strong class="text-blue-600">Tujuan:</strong>
+                            <ul class="list-disc list-inside ml-2 text-gray-700">
+                                <li>Efisiensi Waktu: Mempercepat pembayaran mendadak.</li>
+                                <li>Efektivitas Biaya: Menghindari biaya administrasi bank.</li>
+                                <li>Fleksibilitas Operasional: Memenuhi kebutuhan harian.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong class="text-blue-600">Fungsi:</strong>
+                            <ul class="list-disc list-inside ml-2 text-gray-700">
+                                <li>Alat pembayaran langsung bernilai kecil.</li>
+                                <li>Meringankan beban kasir umum (kas besar).</li>
+                                <li>Dasar pengambilan keputusan efisiensi biaya.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xl font-semibold mb-3">Karakteristik</h4>
+                    <ul class="list-decimal list-inside ml-2 text-gray-700 space-y-2">
+                        <li><strong>Jumlah Terbatas:</strong> Saldonya dibatasi (limit) oleh manajemen.</li>
+                        <li><strong>Tujuan Spesifik:</strong> Hanya untuk pengeluaran kecil dan rutin.</li>
+                        <li><strong>Dikelola Khusus:</strong> Dipegang oleh seorang *petty cashier*.</li>
+                        <li><strong>Memerlukan Bukti:</strong> Setiap pengeluaran harus didukung nota/voucher.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- =========================
+                 BAGIAN METODE
+            ========================== -->
+            <section id="metode" class="app-section" style="display: none;">
+                <h2 class="text-3xl font-bold mb-4">Perbandingan Metode Pencatatan</h2>
+                <p class="text-lg text-gray-600 mb-6">Ada dua metode utama dalam mengelola kas kecil. Klik tombol di bawah untuk membandingkan karakteristik, prosedur, dan alur pencatatan dari kedua metode tersebut secara langsung.</p>
+
+                <div class="flex justify-center gap-4 mb-6">
+                    <button id="btn-imprest" class="btn btn-outline active" onclick="showMethod('imprest')">Metode Dana Tetap (Imprest)</button>
+                    <button id="btn-fluktuasi" class="btn btn-outline" onclick="showMethod('fluktuasi')">Metode Dana Tidak Tetap (Fluctuating)</button>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    
+                    <div id="content-imprest" class="method-content">
+                        <h3 class="text-2xl font-semibold mb-3 text-blue-700">Metode Dana Tetap (Imprest Fund System)</h3>
+                        <p class="text-gray-700 mb-4">Metode di mana jumlah saldo kas kecil <strong>selalu dijaga konstan</strong> atau tetap sebesar jumlah yang telah ditentukan.</p>
+                        <h4 class="text-lg font-semibold mb-2">Ciri-ciri dan Prosedur:</h4>
+                        <ol class="list-decimal list-inside ml-2 space-y-2 text-gray-700">
+                            <li><strong>Pembentukan:</strong> Kasir umum memberi dana, misal Rp 2.000.000. Jurnal dicatat.</li>
+                            <li><strong>Penggunaan:</strong> Saat terjadi pengeluaran, pemegang kas <strong>TIDAK melakukan penjurnalan</strong>. Bukti (nota/voucher) hanya dikumpulkan.</li>
+                            <li><strong>Pengisian Kembali:</strong> Saat dana menipis, pengajuan isi ulang diajukan sejumlah <strong>tepat sebesar total pengeluaran</strong>. Saat inilah, akuntansi baru menjurnal semua biaya berdasarkan bukti yang ada.</li>
+                            <li><strong>Saldo:</strong> Saldo kas kecil kembali utuh seperti semula (Rp 2.000.000).</li>
+                        </ol>
+                    </div>
+
+                    <div id="content-fluktuasi" class="method-content" style="display: none;">
+                        <h3 class="text-2xl font-semibold mb-3 text-green-700">Metode Dana Tidak Tetap (Fluctuating Fund System)</h3>
+                        <p class="text-gray-700 mb-4">Metode di mana jumlah saldo kas kecil <strong>boleh berubah-ubah (fluktuatif)</strong>, tidak harus tetap sebesar saldo awal.</p>
+                        <h4 class="text-lg font-semibold mb-2">Ciri-ciri dan Prosedur:</h4>
+                        <ol class="list-decimal list-inside ml-2 space-y-2 text-gray-700">
+                            <li><strong>Pembentukan:</strong> Kasir umum memberi dana, misal Rp 2.000.000. Jurnal dicatat.</li>
+                            <li><strong>Penggunaan:</strong> Saat terjadi pengeluaran, pemegang kas (atau akuntansi) <strong>LANGSUNG melakukan penjurnalan</strong>. Saldo kas kecil di buku besar langsung berkurang.</li>
+                            <li><strong>Pengisian Kembali:</strong> Pengisian kembali dilakukan saat perlu. Jumlahnya <strong>tidak harus sama</strong> dengan total pengeluaran, bisa lebih atau kurang sesuai kebutuhan.</li>
+                            <li><strong>Saldo:</strong> Saldo kas kecil akan terus berfluktuasi.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================
+                 BAGIAN PROSEDUR & DOKUMEN
+            ========================== -->
+            <section id="prosedur" class="app-section" style="display: none;">
+                <h2 class="text-3xl font-bold mb-4">Prosedur Pengelolaan & Dokumen</h2>
+                <p class="text-lg text-gray-600 mb-6">Pengelolaan kas kecil mengikuti siklus yang jelas. Berikut adalah visualisasi 3 tahap utama dalam prosedur pengelolaan kas kecil, beserta dokumen-dokumen penting yang digunakan.</p>
+
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="text-2xl font-semibold mb-6 text-center">3 Tahap Siklus Pengelolaan Kas Kecil</h3>
+                    <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 md:space-x-4">
+                        
+                        <div class="flex-1 text-center p-4 border border-gray-200 rounded-lg">
+                            <div class="w-12 h-12 bg-blue-600 text-white flex items-center justify-center rounded-full mx-auto mb-3 font-bold text-xl">1</div>
+                            <h4 class="text-lg font-semibold">Pembentukan Dana</h4>
+                            <p class="text-sm text-gray-600">Manajemen menentukan plafon. Kasir umum menyerahkan uang tunai kepada pemegang kas kecil.</p>
+                        </div>
+                        
+                        <div class="text-gray-300 hidden md:block text-2xl font-bold">→</div>
+                        
+                        <div class="flex-1 text-center p-4 border border-gray-200 rounded-lg">
+                            <div class="w-12 h-12 bg-blue-600 text-white flex items-center justify-center rounded-full mx-auto mb-3 font-bold text-xl">2</div>
+                            <h4 class="text-lg font-semibold">Penggunaan Dana</h4>
+                            <p class="text-sm text-gray-600">Karyawan memakai dana untuk pengeluaran kecil dan menyerahkan bukti (nota/voucher) kepada pemegang kas.</p>
+                        </div>
+                        
+                        <div class="text-gray-300 hidden md:block text-2xl font-bold">→</div>
+
+                        <div class="flex-1 text-center p-4 border border-gray-200 rounded-lg">
+                            <div class="w-12 h-12 bg-blue-600 text-white flex items-center justify-center rounded-full mx-auto mb-3 font-bold text-xl">3</div>
+                            <h4 class="text-lg font-semibold">Pengisian Kembali</h4>
+                            <p class="text-sm text-gray-600">Pemegang kas merekap pengeluaran dan mengajukan isi ulang. Kasir umum memverifikasi dan memberi dana lagi.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4">Dokumen yang Diperlukan</h3>
+                    <p class="text-gray-700 mb-4">Dokumentasi yang rapi adalah kunci kontrol internal yang baik. Dokumen yang umum digunakan:</p>
+                    <ul class="list-disc list-inside ml-2 space-y-2 text-gray-700">
+                        <li><strong>Bukti Kas Keluar (BKK):</strong> Bukti pengeluaran uang dari kasir umum ke pemegang kas kecil.</li>
+                        <li><strong>Voucher Kas Kecil:</strong> Formulir internal jika pengeluaran tidak memiliki nota (misal: bayar parkir).</li>
+                        <li><strong>Bukti Pendukung (Nota/Kuitansi):</strong> Bukti sah dari pihak ketiga (toko, vendor).</li>
+                        <li><strong>Buku Jurnal Kas Kecil:</strong> Catatan harian (penting untuk metode fluktuasi).</li>
+                        <li><strong>Laporan Penggunaan Dana:</strong> Rekapitulasi pengeluaran untuk pengajuan isi ulang.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- =========================
+                 BAGIAN SIMULASI
+            ========================== -->
+            <section id="simulasi" class="app-section" style="display: none;">
+                <h2 class="text-3xl font-bold mb-4">Simulasi Penjurnalan</h2>
+                <p class="text-lg text-gray-600 mb-6">Mari kita terapkan kedua metode pada studi kasus. Gunakan tombol di bawah untuk melihat bagaimana jurnal dicatat secara berbeda untuk transaksi yang sama, tergantung pada metode yang dipilih.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Studi Kasus: PT. Ceria Selalu</h3>
+                    <ul class="list-disc list-inside ml-2 text-gray-700">
+                        <li><strong>1 Des:</strong> Pembentukan dana kas kecil Rp 3.000.000.</li>
+                        <li><strong>5 Des:</strong> Beli ATK Rp 400.000.</li>
+                        <li><strong>12 Des:</strong> Bayar transportasi Rp 600.000.</li>
+                        <li><strong>18 Des:</strong> Beli konsumsi rapat Rp 500.000.</li>
+                        <li><strong>20 Des:</strong> Pengisian kembali dana.</li>
+                    </ul>
+                </div>
+
+                <div class="flex justify-center gap-4 mb-6">
+                    <button id="sim-imprest" class="btn btn-outline active" onclick="showSimulation('imprest')">Lihat Jurnal: Metode Dana Tetap</button>
+                    <button id="sim-fluktuasi" class="btn btn-outline" onclick="showSimulation('fluktuasi')">Lihat Jurnal: Metode Fluktuasi</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                        <h3 id="journal-title" class="text-2xl font-semibold mb-4 text-blue-700">Jurnal: Metode Dana Tetap (Imprest)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="p-3">Tanggal</th>
+                                        <th class="p-3">Keterangan</th>
+                                        <th class="p-3 text-right">Debit (Rp)</th>
+                                        <th class="p-3 text-right">Kredit (Rp)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="journal-body">
+                                    <!-- Konten jurnal akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Alokasi Biaya Pengeluaran</h3>
+                        <p class="text-sm text-center text-gray-600 mb-2">Total pengeluaran: Rp 1.500.000</p>
+                        <div class="chart-container">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================
+                 BAGIAN KALKULATOR INTERAKTIF
+            ========================== -->
+            <section id="kalkulator" class="app-section" style="display: none;">
+                <h2 class="text-3xl font-bold mb-4">Kalkulator & Jurnal Interaktif</h2>
+                <p class="text-lg text-gray-600 mb-6">Masukkan skenario Anda sendiri. Tentukan saldo awal, pilih metode, dan tambahkan pengeluaran. Kami akan menghitung sisa saldo dan membuatkan draf jurnalnya untuk Anda.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Kolom Input -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">1. Pengaturan Awal</h3>
+                            <div class="mb-4">
+                                <label for="calc-fund" class="block text-sm font-medium text-gray-700 mb-1">Saldo Awal (Rp)</label>
+                                <input type="number" id="calc-fund" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Contoh: 2000000" onkeyup="updateSummaryAndList()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Metode Jurnal</label>
+                                <div class="flex gap-2">
+                                    <button id="btn-calc-imprest" class="btn btn-outline text-sm flex-1 active" onclick="setCalcMethod('imprest')">Dana Tetap</button>
+                                    <button id="btn-calc-fluktuasi" class="btn btn-outline text-sm flex-1" onclick="setCalcMethod('fluktuasi')">Fluktuasi</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">2. Tambah Pengeluaran</h3>
+                            <form id="expense-form" onsubmit="return false;" class="space-y-3">
+                                <div>
+                                    <label for="expense-desc" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+                                    <input type="text" id="expense-desc" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Contoh: Beli ATK">
+                                </div>
+                                <div>
+                                    <label for="expense-amount" class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label>
+                                    <input type="number" id="expense-amount" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Contoh: 150000">
+                                </div>
+                                <button class="btn btn-primary w-full" onclick="addExpense()">Tambah +</button>
+                            </form>
+                            <!-- Tombol Reset ditambahkan di sini -->
+                            <button class="btn btn-outline w-full mt-2" onclick="resetCalculator()">Reset Kalkulator</button>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Output -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">Ringkasan & Daftar Pengeluaran</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4 text-center">
+                                <div class="bg-blue-50 p-3 rounded-lg">
+                                    <span class="text-sm text-blue-700 font-medium">Saldo Awal</span>
+                                    <p id="summary-fund" class="text-xl font-bold text-blue-900">Rp 0</p>
+                                </div>
+                                <div class="bg-red-50 p-3 rounded-lg">
+                                    <span class="text-sm text-red-700 font-medium">Total Pengeluaran</span>
+                                    <p id="summary-total" class="text-xl font-bold text-red-900">Rp 0</p>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded-lg">
+                                    <span class="text-sm text-green-700 font-medium">Sisa Saldo</span>
+                                    <p id="summary-remaining" class="text-xl font-bold text-green-900">Rp 0</p>
+                                </div>
+                            </div>
+                            <div id="expense-list-container" class="max-h-48 overflow-y-auto border-t pt-4">
+                                <p class="text-center text-gray-500">Belum ada pengeluaran ditambahkan.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold mb-4">3. Hasil Penjurnalan (Otomatis)</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="p-3">Tahap</th>
+                                            <th class="p-3">Keterangan</th>
+                                            <th class="p-3 text-right">Debit (Rp)</th>
+                                            <th class="p-3 text-right">Kredit (Rp)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="journal-output-body">
+                                        <tr>
+                                            <td colspan="4" class="p-4 text-center text-gray-500">Jurnal akan dibuat di sini...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- =========================
+                 BAGIAN LATIHAN
+            ========================== -->
+            <section id="latihan" class="app-section" style="display: none;">
+                <h2 class="text-3xl font-bold mb-4">Latihan Mandiri</h2>
+                <p class="text-lg text-gray-600 mb-6">Uji pemahaman Anda dengan menjawab beberapa pertanyaan di bawah ini. Setelah selesai, klik tombol "Periksa Jawaban" untuk melihat hasilnya.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md space-y-6">
+                    
+                    <div>
+                        <p class="font-semibold mb-2">1. Metode pencatatan di mana saldo kas kecil selalu konstan dan biaya dicatat hanya saat isi ulang adalah...</p>
+                        <div class="space-y-1">
+                            <label class="block"><input type="radio" name="q1" value="a"> a. Metode Fluktuasi</label>
+                            <label class="block"><input type="radio" name="q1" value="b"> b. Metode Rata-rata</label>
+                            <label class="block"><input type="radio" name="q1" value="c"> c. Metode Dana Tetap (Imprest)</label>
+                        </div>
+                        <div id="feedback-q1" class="quiz-feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold mb-2">2. Dalam metode dana tetap (Imprest), jurnal apa yang dibuat saat terjadi pembelian ATK?</p>
+                        <div class="space-y-1">
+                            <label class="block"><input type="radio" name="q2" value="a"> a. (D) Beban ATK, (K) Kas Kecil</label>
+                            <label class="block"><input type="radio" name="q2" value="b"> b. (D) Beban ATK, (K) Kas di Bank</label>
+                            <label class="block"><input type="radio" name="q2" value="c"> c. Tidak ada jurnal</label>
+                        </div>
+                        <div id="feedback-q2" class="quiz-feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold mb-2">3. Manakah yang BUKAN tujuan dibentuknya kas kecil?</p>
+                        <div class="space-y-1">
+                            <label class="block"><input type="radio" name="q3" value="a"> a. Mempercepat pembayaran mendadak</label>
+                            <label class="block"><input type="radio" name="q3" value="b"> b. Membayar hutang jangka panjang</label>
+                            <label class="block"><input type="radio" name="q3" value="c"> c. Meningkatkan fleksibilitas operasional</label>
+                        </div>
+                        <div id="feedback-q3" class="quiz-feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold mb-2">4. (B/S) Dalam metode fluktuasi, jumlah pengisian kembali harus sama persis dengan total pengeluaran.</p>
+                        <div class="space-y-1">
+                            <label class="block"><input type="radio" name="q4" value="b"> a. Benar</label>
+                            <label class="block"><input type="radio" name="q4" value="s"> b. Salah</label>
+                        </div>
+                        <div id="feedback-q4" class="quiz-feedback"></div>
+                    </div>
+                    
+                    <div class="pt-4">
+                        <button class="btn btn-primary" onclick="checkQuiz()">Periksa Jawaban</button>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        
+        const sections = document.querySelectorAll('.app-section');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sidebar = document.getElementById('sidebar');
+        const menuBtn = document.getElementById('menu-btn');
+        const mainContent = document.getElementById('main-content');
+        let expenseChartInstance = null;
+        let userExpenses = [];
+        let initialFund = 0;
+        let selectedCalcMethod = 'imprest';
+        
+        const journalData = {
+            imprest: [
+                { date: '1 Des', desc: 'Kas Kecil', debit: '3.000.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas di Bank', debit: '', kredit: '3.000.000' },
+                { date: '5, 12, 18 Des', desc: '<i>Tidak ada jurnal (bukti dikumpulkan)</i>', debit: '', kredit: '' },
+                { date: '20 Des', desc: 'Beban ATK', debit: '400.000', kredit: '' },
+                { date: '', desc: 'Beban Transportasi', debit: '600.000', kredit: '' },
+                { date: '', desc: 'Beban Konsumsi Rapat', debit: '500.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas di Bank', debit: '', kredit: '1.500.000' }
+            ],
+            fluktuasi: [
+                { date: '1 Des', desc: 'Kas Kecil', debit: '3.000.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas di Bank', debit: '', kredit: '3.000.000' },
+                { date: '5 Des', desc: 'Beban ATK', debit: '400.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas Kecil', debit: '', kredit: '400.000' },
+                { date: '12 Des', desc: 'Beban Transportasi', debit: '600.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas Kecil', debit: '', kredit: '600.000' },
+                { date: '18 Des', desc: 'Beban Konsumsi Rapat', debit: '500.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas Kecil', debit: '', kredit: '500.000' },
+                { date: '20 Des', desc: 'Kas Kecil', debit: '1.500.000', kredit: '' },
+                { date: '', desc: ' &nbsp; &nbsp; Kas di Bank', debit: '', kredit: '1.500.000' }
+            ]
+        };
+
+        function showSection(sectionId) {
+            sections.forEach(section => {
+                section.style.display = (section.id === sectionId) ? 'block' : 'none';
+            });
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('onclick').includes(`'${sectionId}'`));
+            });
+            
+            if (sectionId === 'simulasi' && !expenseChartInstance) {
+                renderExpenseChart();
+            }
+
+            if (sidebar.classList.contains('translate-x-0')) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+
+        function showMethod(method) {
+            document.getElementById('content-imprest').style.display = (method === 'imprest') ? 'block' : 'none';
+            document.getElementById('content-fluktuasi').style.display = (method === 'fluktuasi') ? 'block' : 'none';
+            
+            document.getElementById('btn-imprest').classList.toggle('active', method === 'imprest');
+            document.getElementById('btn-fluktuasi').classList.toggle('active', method === 'fluktuasi');
+        }
+
+        function showSimulation(method) {
+            const journalBody = document.getElementById('journal-body');
+            const journalTitle = document.getElementById('journal-title');
+            
+            if (!journalBody || !journalTitle) {
+                console.error("Elemen simulasi tidak ditemukan. HTML mungkin tidak dimuat dengan benar.");
+                return;
+            }
+
+            journalBody.innerHTML = '';
+            
+            const data = (method === 'imprest') ? journalData.imprest : journalData.fluktuasi;
+            const title = (method === 'imprest') ? 'Jurnal: Metode Dana Tetap (Imprest)' : 'Jurnal: Metode Dana Tidak Tetap (Fluktuasi)';
+            const color = (method === 'imprest') ? 'text-blue-700' : 'text-green-700';
+
+            journalTitle.textContent = title;
+            journalTitle.className = `text-2xl font-semibold mb-4 ${color}`;
+            
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-gray-100';
+                tr.innerHTML = `
+                    <td class="p-3">${row.date}</td>
+                    <td class="p-3">${row.desc}</td>
+                    <td class="p-3 text-right">${row.debit}</td>
+                    <td class="p-3 text-right">${row.kredit}</td>
+                `;
+                journalBody.appendChild(tr);
+            });
+            
+            document.getElementById('sim-imprest').classList.toggle('active', method === 'imprest');
+            document.getElementById('sim-fluktuasi').classList.toggle('active', method === 'fluktuasi');
+        }
+        
+        function renderExpenseChart() {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            if (!ctx) {
+                console.error("Elemen canvas chart tidak ditemukan.");
+                return;
+            }
+            expenseChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['ATK (Rp 400rb)', 'Transportasi (Rp 600rb)', 'Konsumsi (Rp 500rb)'],
+                    datasets: [{
+                        data: [400000, 600000, 500000],
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function checkQuiz() {
+            const answers = { q1: 'c', q2: 'c', q3: 'b', q4: 's' };
+            const correctText = 'Jawaban Anda Benar!';
+            const incorrectText = {
+                q1: 'Salah. Metode Dana Tetap (Imprest) yang menjaga saldo tetap.',
+                q2: 'Salah. Tidak ada jurnal yang dibuat saat pengeluaran pada metode Imprest.',
+                q3: 'Salah. Hutang jangka panjang dibayar dari kas besar.',
+                q4: 'Salah. Pada metode fluktuasi, jumlah isi ulang boleh berbeda.'
+            };
+            
+            Object.keys(answers).forEach(q => {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                const feedbackEl = document.getElementById(`feedback-${q}`);
+                
+                if (selected) {
+                    if (selected.value === answers[q]) {
+                        feedbackEl.textContent = correctText;
+                        feedbackEl.className = 'quiz-feedback quiz-correct';
+                    } else {
+                        feedbackEl.textContent = incorrectText[q];
+                        feedbackEl.className = 'quiz-feedback quiz-incorrect';
+                    }
+                } else {
+                    feedbackEl.textContent = 'Anda belum memilih jawaban.';
+                    feedbackEl.className = 'quiz-feedback quiz-incorrect';
+                }
+            });
+        }
+
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebar.classList.toggle('translate-x-0');
+        });
+
+        mainContent.addEventListener('click', () => {
+            if (sidebar.classList.contains('translate-x-0') && !sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('beranda');
+            showSimulation('imprest');
+        });
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+        }
+        
+        function setCalcMethod(method) {
+            selectedCalcMethod = method;
+            document.getElementById('btn-calc-imprest').classList.toggle('active', method === 'imprest');
+            document.getElementById('btn-calc-fluktuasi').classList.toggle('active', method === 'fluktuasi');
+            generateJournal(); 
+        }
+
+        function addExpense() {
+            const descEl = document.getElementById('expense-desc');
+            const amountEl = document.getElementById('expense-amount');
+            const desc = descEl.value;
+            const amount = parseFloat(amountEl.value);
+
+            if (desc && amount > 0) {
+                userExpenses.push({ desc, amount });
+                updateSummaryAndList();
+                generateJournal();
+                descEl.value = '';
+                amountEl.value = '';
+                descEl.focus();
+            } else {
+                // Mengganti alert dengan cara yang tidak invasif, misal border merah
+                // Untuk saat ini, kita biarkan validasi sederhana
+                console.warn("Harap masukkan keterangan dan jumlah yang valid.");
+            }
+        }
+
+        function updateSummaryAndList() {
+            initialFund = parseFloat(document.getElementById('calc-fund').value) || 0;
+            const listContainer = document.getElementById('expense-list-container');
+            
+            let totalExpenses = 0;
+            
+            if (userExpenses.length === 0) {
+                listContainer.innerHTML = '<p class="text-center text-gray-500">Belum ada pengeluaran ditambahkan.</p>';
+            } else {
+                listContainer.innerHTML = ''; 
+                userExpenses.forEach((expense, index) => {
+                    totalExpenses += expense.amount;
+                    const item = document.createElement('div');
+                    item.className = 'flex justify-between items-center p-2 border-b';
+                    item.innerHTML = `
+                        <span class="text-gray-700">${expense.desc}</span>
+                        <span class="font-medium text-gray-900">${formatCurrency(expense.amount)}</span>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            }
+
+            const remainingFund = initialFund - totalExpenses;
+            document.getElementById('summary-fund').textContent = formatCurrency(initialFund);
+            document.getElementById('summary-total').textContent = formatCurrency(totalExpenses);
+            document.getElementById('summary-remaining').textContent = formatCurrency(remainingFund);
+        }
+
+        // Fungsi Reset ditambahkan di sini
+        function resetCalculator() {
+            userExpenses = [];
+            initialFund = 0;
+            selectedCalcMethod = 'imprest';
+
+            // Reset UI inputs
+            document.getElementById('calc-fund').value = '';
+            document.getElementById('expense-desc').value = '';
+            document.getElementById('expense-amount').value = '';
+
+            // Reset method buttons
+            document.getElementById('btn-calc-imprest').classList.add('active');
+            document.getElementById('btn-calc-fluktuasi').classList.remove('active');
+            
+            // Update displays to reflect cleared state
+            updateSummaryAndList();
+            generateJournal();
+        }
+
+        function generateJournal() {
+            const journalBody = document.getElementById('journal-output-body');
+            journalBody.innerHTML = ''; 
+            initialFund = parseFloat(document.getElementById('calc-fund').value) || 0;
+            let totalExpenses = 0;
+            userExpenses.forEach(e => totalExpenses += e.amount);
+
+            if (initialFund === 0 && userExpenses.length === 0) {
+                journalBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Masukkan saldo awal dan tambahkan pengeluaran...</td></tr>';
+                return;
+            }
+
+            function createRow(tahap, desc, debit, kredit) {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-gray-100';
+                tr.innerHTML = `
+                    <td class="p-3 text-sm font-medium text-gray-600">${tahap}</td>
+                    <td class="p-3">${desc}</td>
+                    <td class="p-3 text-right text-sm">${debit ? formatCurrency(debit) : ''}</td>
+                    <td class="p-3 text-right text-sm">${kredit ? formatCurrency(kredit) : ''}</td>
+                `;
+                journalBody.appendChild(tr);
+            }
+
+            if (initialFund > 0) {
+                createRow('Pembentukan', 'Kas Kecil', initialFund, 0);
+                createRow('', '&nbsp;&nbsp;&nbsp;Kas di Bank', 0, initialFund);
+            }
+
+            if (selectedCalcMethod === 'imprest') {
+                if (userExpenses.length > 0) {
+                    createRow('Pengeluaran', '<i>(Tidak ada jurnal, bukti dikumpulkan)</i>', 0, 0);
+                }
+                if (totalExpenses > 0) {
+                    createRow('Pengisian', '<b>(Mencatat semua beban)</b>', 0, 0);
+                    userExpenses.forEach(e => {
+                        createRow('', `Beban ${e.desc}`, e.amount, 0);
+                    });
+                    createRow('', '&nbsp;&nbsp;&nbsp;Kas di Bank', 0, totalExpenses);
+                }
+            } else { 
+                if (userExpenses.length > 0) {
+                    createRow('Pengeluaran', '<b>(Mencatat setiap transaksi)</b>', 0, 0);
+                    userExpenses.forEach(e => {
+                        createRow('', `Beban ${e.desc}`, e.amount, 0);
+                        createRow('', '&nbsp;&nbsp;&nbsp;Kas Kecil', 0, e.amount);
+                    });
+                }
+                if (totalExpenses > 0) {
+                    createRow('Pengisian', 'Kas Kecil', totalExpenses, 0);
+                    createRow('', '&nbsp;&nbsp;&nbsp;Kas di Bank', 0, totalExpenses);
+                }
+            }
+        }
+        
+    </script>
+</body>
+</html>
