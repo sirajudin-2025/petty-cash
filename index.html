@@ -56,6 +56,11 @@
         .btn-outline:not(.active):hover {
             background-color: #f9fafb;
         }
+        /* Style tambahan untuk tombol tab dokumen yang lebih kecil */
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+        }
         .quiz-feedback {
             display: none;
             padding: 0.5rem 0.75rem;
@@ -75,9 +80,7 @@
         }
     </style>
     <!-- Chosen Palette: Warm Neutrals (bg-gray-50, white, text-gray-800) with Blue Accent (0284c7) -->
-    <!-- Application Structure Plan: Mengubah struktur linier 'BAB' menjadi SPA berbasis tugas dengan 5 bagian: 1) Beranda (Intro), 2) Metode (Perbandingan interaktif Imprest vs Fluktuasi), 3) Prosedur & Dokumen (Visualisasi proses 3 langkah & daftar dokumen), 4) Simulasi Jurnal (Inti aplikasi: pengguna mem-toggle metode untuk melihat data kasus studi BAB 6 secara dinamis terjurnal + pie chart rincian biaya), 5) Latihan (Kuis interaktif dari soal BAB 6 dengan umpan balik). Struktur ini dirancang untuk alur belajar pedagogis: Belajar -> Bandingkan -> Visualisasikan Proses -> Terapkan -> Uji. Navigasi menggunakan sidebar (desktop) dan menu hamburger (mobile) untuk beralih antar bagian. -->
-    <!-- Visualization & Content Choices: 1) Perbandingan Metode (BAB 2): Goal-Compare, Viz-Toggleable text blocks (HTML/JS), Interaction-Click buttons, Justification-Direct comparison is key. 2) Prosedur 3-Langkah (BAB 3): Goal-Organize/Flow, Viz-Stepper diagram (HTML/Tailwind), Interaction-None, Justification-Visualizes process better than text (NO SVG). 3) Dokumen (BAB 4): Goal-Inform, Viz-Styled List (HTML/Tailwind). 4) Simulasi Jurnal (BAB 6): Goal-Apply/Demonstrate, Viz-Dynamic HTML Table + Pie Chart (Chart.js), Interaction-Toggle method (Imprest/Fluctuating) -> JS repopulates table, Justification-Turns static example into dynamic simulation. 5) Kuis (BAB 6): Goal-Test, Viz-HTML Form, Interaction-Click 'Check' -> JS provides feedback, Justification-Interactive feedback > static key. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- ... (komentar-komentar perencanaan tetap di sini) ... -->
 </head>
 <body class="bg-gray-50 text-gray-800">
 
@@ -225,15 +228,217 @@
                 </div>
                 
                 <div class="bg-white p-6 rounded-lg shadow-md">
-                    <h3 class="text-2xl font-semibold mb-4">Dokumen yang Diperlukan</h3>
-                    <p class="text-gray-700 mb-4">Dokumentasi yang rapi adalah kunci kontrol internal yang baik. Dokumen yang umum digunakan:</p>
-                    <ul class="list-disc list-inside ml-2 space-y-2 text-gray-700">
-                        <li><strong>Bukti Kas Keluar (BKK):</strong> Bukti pengeluaran uang dari kasir umum ke pemegang kas kecil.</li>
-                        <li><strong>Voucher Kas Kecil:</strong> Formulir internal jika pengeluaran tidak memiliki nota (misal: bayar parkir).</li>
-                        <li><strong>Bukti Pendukung (Nota/Kuitansi):</strong> Bukti sah dari pihak ketiga (toko, vendor).</li>
-                        <li><strong>Buku Jurnal Kas Kecil:</strong> Catatan harian (penting untuk metode fluktuasi).</li>
-                        <li><strong>Laporan Penggunaan Dana:</strong> Rekapitulasi pengeluaran untuk pengajuan isi ulang.</li>
-                    </ul>
+                    <h3 class="text-2xl font-semibold mb-4">Contoh Format Dokumen</h3>
+                    <p class="text-gray-700 mb-6">Dokumentasi yang rapi adalah kunci kontrol internal. Klik tombol di bawah untuk melihat contoh format dokumen yang umum digunakan.</p>
+                    
+                    <!-- Tombol Tab Dokumen -->
+                    <div class="flex flex-wrap gap-2 mb-4 border-b border-gray-200 pb-2">
+                        <button class="btn btn-outline btn-sm doc-tab active" onclick="showDoc('doc-voucher')">Voucher Kas Kecil</button>
+                        <button class="btn btn-outline btn-sm doc-tab" onclick="showDoc('doc-laporan')">Laporan Penggunaan</button>
+                        <button class="btn btn-outline btn-sm doc-tab" onclick="showDoc('doc-bkk')">Bukti Kas Keluar</button>
+                        <button class="btn btn-outline btn-sm doc-tab" onclick="showDoc('doc-nota')">Bukti Pendukung</button>
+                    </div>
+
+                    <!-- Konten Dokumen -->
+                    <div id="doc-content-container" class="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[350px]">
+                        
+                        <!-- Contoh 1: Voucher Kas Kecil -->
+                        <div id="doc-voucher" class="doc-content">
+                            <h4 class="text-lg font-semibold mb-3 text-blue-700">Contoh: Voucher Kas Kecil</h4>
+                            <div class="border border-gray-400 p-4 rounded-md bg-white max-w-lg mx-auto shadow-sm">
+                                <h5 class="text-center font-bold text-lg mb-4">VOUCHER KAS KECIL</h5>
+                                <div class="flex justify-between mb-2 text-sm">
+                                    <span>No. V.: <span class="border-b border-dotted border-gray-500 w-24 inline-block">V-001</span></span>
+                                    <span>Tanggal: <span class="border-b border-dotted border-gray-500 w-24 inline-block">5 Des 2023</span></span>
+                                </div>
+                                <div class="mb-2 text-sm">
+                                    Dibayarkan kepada: <span class="border-b border-dotted border-gray-500 w-full inline-block">Toko ATK Jaya</span>
+                                </div>
+                                <div class="mb-4 text-sm">
+                                    Untuk Keperluan: <span class="border-b border-dotted border-gray-500 w-full inline-block">Pembelian Kertas HVS dan Spidol</span>
+                                </div>
+                                <div class="mb-6 text-sm">
+                                    Jumlah: <span class="border-b border-dotted border-gray-500 font-semibold p-1 bg-gray-100">Rp 400.000</span>
+                                </div>
+                                <div class="flex justify-around text-center text-xs mt-6 pt-6">
+                                    <div>
+                                        <p class="mb-10">Disetujui oleh,</p>
+                                        <p>( Manajer Keuangan )</p>
+                                    </div>
+                                    <div>
+                                        <p class="mb-10">Diterima oleh,</p>
+                                        <p>( Penerima )</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh 2: Laporan Penggunaan Dana -->
+                        <div id="doc-laporan" class="doc-content" style="display: none;">
+                            <h4 class="text-lg font-semibold mb-3 text-blue-700">Contoh: Laporan Penggunaan Dana</h4>
+                            <div class="border border-gray-400 p-4 rounded-md bg-white max-w-2xl mx-auto shadow-sm">
+                                <h5 class="text-center font-bold text-lg mb-4">LAPORAN PENGGUNAAN DANA KAS KECIL</h5>
+                                <p class="text-sm mb-4 text-center">Periode: 1 - 20 Desember 2023</p>
+                                <table class="w-full text-sm border-collapse border border-gray-300">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="p-2 border border-gray-300">Tgl</th>
+                                            <th class="p-2 border border-gray-300">Keterangan</th>
+                                            <th class="p-2 border border-gray-300">No. Bukti</th>
+                                            <th class="p-2 border border-gray-300 text-right">Jumlah</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="p-2 border border-gray-300">5 Des</td>
+                                            <td class="p-2 border border-gray-300">Beli ATK</td>
+                                            <td class="p-2 border border-gray-300">V-001</td>
+                                            <td class="p-2 border border-gray-300 text-right">Rp 400.000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2 border border-gray-300">12 Des</td>
+                                            <td class="p-2 border border-gray-300">Transportasi</td>
+                                            <td class="p-2 border border-gray-300">V-002</td>
+                                            <td class="p-2 border border-gray-300 text-right">Rp 600.000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2 border border-gray-300">18 Des</td>
+                                            <td class="p-2 border border-gray-300">Konsumsi Rapat</td>
+                                            <td class="p-2 border border-gray-300">V-003</td>
+                                            <td class="p-2 border border-gray-300 text-right">Rp 500.000</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot class="font-bold">
+                                        <tr>
+                                            <td colspan="3" class="p-2 border border-gray-300 text-right">Total Pengeluaran</td>
+                                            <td class="p-2 border border-gray-300 text-right">Rp 1.500.000</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                <div class="text-sm mt-4 grid grid-cols-2 max-w-sm ml-auto">
+                                    <span class="font-medium">Saldo Awal:</span><span class="text-right">Rp 3.000.000</span>
+                                    <span class="font-medium">Total Pengeluaran:</span><span class="text-right">(Rp 1.500.000)</span>
+                                    <span class="font-medium border-t border-gray-300 mt-1 pt-1">Sisa Saldo:</span><span class="text-right border-t border-gray-300 mt-1 pt-1">Rp 1.500.000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh 3: Bukti Kas Keluar -->
+                        <div id="doc-bkk" class="doc-content" style="display: none;">
+                            <h4 class="text-lg font-semibold mb-3 text-blue-700">Contoh: Bukti Kas Keluar (BKK)</h4>
+                            <p class="text-gray-700 mb-4 text-sm">Ini adalah dokumen yang dibuat oleh Kasir Umum untuk mencatat pengeluaran uang dari Kas Besar (misalnya, untuk pembentukan atau pengisian kembali kas kecil).</p>
+                            <div class="border border-gray-400 p-4 rounded-md bg-white max-w-lg mx-auto shadow-sm">
+                                <h5 class="text-center font-bold text-lg mb-4">BUKTI KAS KELUAR</h5>
+                                <div class="flex justify-between mb-2 text-sm">
+                                    <span>No. BKK: <span class="border-b border-dotted border-gray-500 w-24 inline-block">BKK-001</span></span>
+                                    <span>Tanggal: <span class="border-b border-dotted border-gray-500 w-24 inline-block">1 Des 2023</span></span>
+                                </div>
+                                <div class="mb-2 text-sm">
+                                    Dibayarkan kepada: <span class="border-b border-dotted border-gray-500 w-full inline-block">Pemegang Kas Kecil</span>
+                                </div>
+                                <div class="mb-4 text-sm">
+                                    Untuk Keperluan: <span class="border-b border-dotted border-gray-500 w-full inline-block">Pembentukan Dana Kas Kecil (PT. Ceria Selalu)</span>
+                                </div>
+                                <div class="mb-6 text-sm">
+                                    Jumlah: <span class="border-b border-dotted border-gray-500 font-semibold p-1 bg-gray-100">Rp 3.000.000</span>
+                                </div>
+                                <div class="flex justify-around text-center text-xs mt-6 pt-6">
+                                    <div>
+                                        <p class="mb-10">Disetujui oleh,</p>
+                                        <p>( Manajer Keuangan )</p>
+                                    </div>
+                                    <div>
+                                        <p class="mb-10">Dibayar oleh,</p>
+                                        <p>( Kasir Umum )</p>
+                                    </div>
+                                    <div>
+                                        <p class="mb-10">Diterima oleh,</p>
+                                        <p>( Pemegang Kas Kecil )</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contoh 4: Bukti Pendukung -->
+                        <div id="doc-nota" class="doc-content" style="display: none;">
+                            <h4 class="text-lg font-semibold mb-3 text-blue-700">Contoh: Bukti Pendukung</h4>
+                            <p class="text-gray-700 mb-6 text-sm">Ini adalah bukti eksternal dari pihak ketiga (toko/vendor) yang dilampirkan pada Voucher Kas Kecil. Berikut adalah dua contoh umum:</p>
+                            
+                            <!-- Contoh 1: Nota Kontan -->
+                            <h5 class="text-md font-semibold mb-2 text-gray-800">1. Nota Kontan (Pembelian Barang)</h5>
+                            <div class="border border-gray-400 p-4 rounded-md bg-white max-w-sm mx-auto shadow-sm font-mono">
+                                <h5 class="text-center font-bold text-lg mb-2">TOKO ATK JAYA</h5>
+                                <p class="text-center text-xs">Jl. Merdeka No. 12, Jakarta</p>
+                                <hr class="border-dashed border-gray-400 my-3">
+                                <div class="flex justify-between text-xs mb-2">
+                                    <span>No. Nota: N-1234</span>
+                                    <span>Tgl: 05/12/23</span>
+                                </div>
+                                <div class="flex justify-between text-xs mb-4">
+                                    <span>Kasir: ANI</span>
+                                    <span></span>
+                                </div>
+                                <table class="w-full text-xs mb-4">
+                                    <tbody>
+                                        <tr>
+                                            <td classl="py-1">1x Kertas HVS A4</td>
+                                            <td class="text-right py-1">Rp 150.000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-1">5x Spidol Boardmarker</td>
+                                            <td class="text-right py-1">Rp 100.000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-1">1x Map Plastik</td>
+                                            <td class="text-right py-1">Rp 150.000</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <hr class="border-dashed border-gray-400 my-3">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span>TOTAL</span>
+                                    <span>Rp 400.000</span>
+                                </div>
+                                <hr class="border-dashed border-gray-400 my-3">
+                                <p class="text-center text-xs mt-4">** TERIMA KASIH **</p>
+                            </div>
+
+                            <hr class="my-8 border-gray-300">
+
+                            <!-- Contoh 2: Kuitansi -->
+                            <h5 class="text-md font-semibold mb-2 text-gray-800">2. Kuitansi (Pembayaran Jasa/Lainnya)</h5>
+                            <div class="border border-gray-400 p-4 rounded-md bg-white max-w-lg mx-auto shadow-sm">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h5 class="font-bold text-lg">KUITANSI</h5>
+                                    <span class="text-sm">No. <span class="border-b border-dotted border-gray-500 w-20 inline-block">087</span></span>
+                                </div>
+                                <div class="text-sm space-y-3">
+                                    <div class="flex flex-wrap">
+                                        <span class="w-36 shrink-0">Telah Terima Dari</span>
+                                        <span>: PT. Ceria Selalu</span>
+                                    </div>
+                                    <div class="flex flex-wrap">
+                                        <span class="w-36 shrink-0">Uang Sejumlah</span>
+                                        <span class="italic">: Lima Ratus Ribu Rupiah</span>
+                                    </div>
+                                    <div class="flex flex-wrap">
+                                        <span class="w-36 shrink-0">Untuk Pembayaran</span>
+                                        <span>: Konsumsi Rapat Klien (20 Box)</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-end mt-8">
+                                    <div class="font-semibold p-2 bg-gray-100 border border-gray-300 rounded-md text-gray-900">
+                                        Rp 500.000
+                                    </div>
+                                    <div class="text-center text-sm text-gray-800">
+                                        <p>Jakarta, 18 Des 2023</p>
+                                        <p class="mb-10 mt-2">Penerima,</p>
+                                        <p class="font-semibold">( Catering Enak )</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -487,10 +692,15 @@
             if (sectionId === 'simulasi' && !expenseChartInstance) {
                 renderExpenseChart();
             }
+            
+            // Inisialisasi tab dokumen jika beralih ke bagian prosedur
+            if (sectionId === 'prosedur') {
+                showDoc('doc-voucher'); // Tampilkan tab pertama (Voucher) sebagai default
+            }
 
             if (sidebar.classList.contains('translate-x-0')) {
                 sidebar.classList.remove('translate-x-0');
-                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.add('-translatex-full');
             }
         }
 
@@ -758,6 +968,29 @@
             }
         }
         
+        // FUNGSI BARU UNTUK TAB DOKUMEN
+        function showDoc(docId) {
+            // Sembunyikan semua konten dokumen
+            const docContents = document.querySelectorAll('.doc-content');
+            docContents.forEach(doc => {
+                doc.style.display = 'none';
+            });
+
+            // Tampilkan konten yang dipilih
+            const selectedDoc = document.getElementById(docId);
+            if (selectedDoc) {
+                selectedDoc.style.display = 'block';
+            }
+
+            // Atur status aktif pada tombol
+            const docTabs = document.querySelectorAll('.doc-tab');
+            docTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('onclick').includes(`'${docId}'`)) {
+                    tab.classList.add('active');
+                }
+            });
+        }
     </script>
 </body>
 </html>
